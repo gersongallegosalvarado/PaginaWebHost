@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaPizza | Panel del personal</title>
+<style>
+:root { --bg:#f4f5f7; --card:#fff; --ink:#222; --muted:#777; --line:#e3e5e8; --primary:#d32f2f; --ok:#2e7d32; --warn:#ef6c00; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+header { background:var(--primary); color:#fff; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+header h1 { margin:0; font-size:1.15rem; }
+header a, header button { color:#fff; background:rgba(255,255,255,.18); border:0; padding:8px 12px; border-radius:6px; cursor:pointer; text-decoration:none; font-size:.9rem; }
+main { max-width:1100px; margin:0 auto; padding:16px; }
+.hidden { display:none !important; }
+.login { max-width:340px; margin:80px auto; background:var(--card); padding:24px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+.login input { width:100%; padding:10px; margin:6px 0; border:1px solid var(--line); border-radius:6px; font-size:1rem; }
+.btn { background:var(--primary); color:#fff; border:0; padding:10px 14px; border-radius:6px; cursor:pointer; font-size:.95rem; }
+.btn.sec { background:#eceff1; color:var(--ink); }
+.err { color:var(--primary); font-size:.9rem; min-height:1.2em; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:16px; }
+.stat { background:var(--card); padding:12px 14px; border-radius:8px; border:1px solid var(--line); }
+.stat b { display:block; font-size:1.4rem; }
+.stat span { color:var(--muted); font-size:.8rem; }
+.stat.alert b { color:var(--warn); }
+.tabs { display:flex; gap:6px; margin-bottom:12px; }
+.tabs button { background:#e0e3e7; border:0; padding:9px 16px; border-radius:6px; cursor:pointer; font-size:.95rem; }
+.tabs button.on { background:var(--ink); color:#fff; }
+.filters { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+.filters select, .filters input { padding:8px; border:1px solid var(--line); border-radius:6px; }
+.order { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+.order.nuevo { border-left:5px solid var(--warn); }
+.order-top { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:.75rem; font-weight:600; background:#e0e3e7; }
+.badge.pagado { background:#c8e6c9; color:var(--ok); } .badge.pendiente { background:#ffe0b2; color:var(--warn); }
+.badge.fallido, .badge.cancelado { background:#ffcdd2; color:var(--primary); }
+.items { font-size:.88rem; color:#444; margin:8px 0; line-height:1.5; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.actions select { padding:7px; border-radius:6px; border:1px solid var(--line); }
+table { width:100%; border-collapse:collapse; background:var(--card); border-radius:8px; overflow:hidden; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; font-size:.9rem; }
+td input[type=number] { width:78px; padding:5px; }
+.scroll { overflow-x:auto; }
+.muted { color:var(--muted); font-size:.85rem; }
+.chk { display:flex; align-items:center; gap:6px; font-size:.9rem; }
+#repKpis .stat b { font-size:1.15rem; white-space:nowrap; }
+.stat small { display:block; font-size:.75rem; margin-top:2px; }
+.stat small.up { color:var(--ok); } .stat small.down { color:var(--primary); }
+.rep-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+.rep-card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+.rep-card.rep-wide { grid-column:1 / -1; }
+.rep-card h3 { margin:0 0 8px; font-size:.95rem; }
+.rep-box { position:relative; height:280px; }
+.rep-aviso { background:#fff8e1; border:1px solid #ffe082; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:.9rem; }
+.toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:8px; opacity:0; transition:opacity .3s; pointer-events:none; }
+.toast.on { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍕 MegaPizza · Panel del personal</h1>
+  <div id="barra" class="hidden"><span id="quien"></span> <a href="../index.html">Ver tienda</a> <button onclick="salir()">Salir</button></div>
+</header>
+
+<div id="vistaLogin" class="login">
+  <h2 style="margin-top:0">Acceso del personal</h2>
+  <input id="email" type="email" placeholder="Correo">
+  <input id="pass" type="password" placeholder="Contraseña" onkeydown="if(event.key==='Enter')entrar()">
+  <button class="btn" style="width:100%;margin-top:8px" onclick="entrar()">Ingresar</button>
+  <p class="err" id="loginErr"></p>
+</div>
+
+<main id="vistaApp" class="hidden">
+  <div class="stats" id="stats"></div>
+  <div class="tabs">
+    <button id="t-pedidos" class="on" onclick="tab('pedidos')">Pedidos</button>
+    <button id="t-productos" onclick="tab('productos')">Productos y precios</button>
+    <button id="t-notifs" onclick="tab('notifs')">WhatsApp</button>
+    <button id="t-reportes" onclick="tab('reportes')">📊 Reportes</button>
+  </div>
+
+  <section id="s-pedidos">
+    <div class="filters">
+      <select id="fEstado" onchange="cargarPedidos()">
+        <option value="">Todos los estados</option><option value="recibido">Recibido</option><option value="preparacion">En preparación</option>
+        <option value="camino">En camino</option><option value="entregado">Entregado</option><option value="cancelado">Cancelado</option>
+      </select>
+      <select id="fPago" onchange="cargarPedidos()">
+        <option value="">Todos los pagos</option><option value="pendiente">Pago pendiente</option><option value="pagado">Pagado</option>
+        <option value="fallido">Fallido</option><option value="reembolsado">Reembolsado</option>
+      </select>
+      <input id="fDesde" type="date" onchange="cargarPedidos()" title="Desde">
+      <button class="btn sec" onclick="cargarTodo()">↻ Actualizar</button>
+    </div>
+    <div id="listaPedidos"></div>
+  </section>
+
+  <section id="s-productos" class="hidden"><div class="scroll"><table id="tablaProductos"></table></div></section>
+  <section id="s-notifs" class="hidden"><div class="scroll"><table id="tablaNotifs"></table></div></section>
+
+  <section id="s-reportes" class="hidden">
+    <div class="filters">
+      <select id="repDias" onchange="cargarReportes()">
+        <option value="7">Últimos 7 días</option><option value="14">Últimos 14 días</option>
+        <option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="repAuto" checked> Actualizar automáticamente (15 s)</label>
+      <button class="btn sec" onclick="cargarReportes()">↻ Actualizar</button>
+      <span id="repHora" class="muted"></span>
+    </div>
+    <div class="stats" id="repKpis"></div>
+    <div id="repAviso" class="rep-aviso hidden"></div>
+    <div class="rep-grid">
+      <div class="rep-card rep-wide"><h3>Ventas por día (S/.)</h3><div class="rep-box"><canvas id="chVentas"></canvas></div></div>
+      <div class="rep-card"><h3>Productos más vendidos (unidades)</h3><div class="rep-box"><canvas id="chTop"></canvas></div></div>
+      <div class="rep-card"><h3>Métodos de pago (pedidos)</h3><div class="rep-box"><canvas id="chMetodos"></canvas></div></div>
+      <div class="rep-card"><h3>Ventas por categoría (S/.)</h3><div class="rep-box"><canvas id="chCats"></canvas></div></div>
+    </div>
+    <p class="muted">Las ventas no incluyen pedidos cancelados. "Cobrado" = pago confirmado; "Por cobrar" = pago pendiente.</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="chart.umd.js"></script>
+<script>
+const API = '../backend/admin.php';
+const ESTADOS = { recibido:'Recibido', preparacion:'En preparación', camino:'En camino', entregado:'Entregado', cancelado:'Cancelado' };
+const PAGOS = { pendiente:'Pendiente', pagado:'Pagado', fallido:'Fallido', reembolsado:'Reembolsado' };
+let timer = null, vistos = new Set(), primera = true, tabActual = 'pedidos';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2500); }
+
+async function api(url, opt = {}) {
+  const r = await fetch(url, { credentials:'include', headers:{'Content-Type':'application/json'}, ...opt });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(d.error || 'Error ' + r.status); e.status = r.status; throw e; }
+  return d;
+}
+const post = body => api(API, { method:'POST', body: JSON.stringify(body) });
+
+async function entrar() {
+  const err = document.getElementById('loginErr'); err.textContent = '';
+  try {
+    const d = await api('../backend/login.php', { method:'POST', body: JSON.stringify({ email: email.value.trim(), password: pass.value }) });
+    if (d.user.role !== 'admin') { await api('../backend/logout.php', { method:'POST' }); err.textContent = 'Esta cuenta no es del personal.'; return; }
+    iniciar(d.user);
+  } catch (e) { err.textContent = e.message; }
+}
+async function salir() { clearInterval(timer); await api('../backend/logout.php', { method:'POST' }).catch(()=>{}); location.reload(); }
+function iniciar(u) {
+  vistaLogin.classList.add('hidden'); vistaApp.classList.remove('hidden'); barra.classList.remove('hidden');
+  quien.textContent = u.name + ' ';
+  cargarTodo(); timer = setInterval(cargarTodo, 15000);   // se refresca solo cada 15 s
+}
+(async () => {   // si ya hay sesión de admin, entra directo
+  try { const d = await api('../backend/sesion.php'); if (d.logged_in && d.user.role === 'admin') iniciar(d.user); } catch (e) {}
+})();
+
+function tab(n) {
+  tabActual = n;
+  for (const k of ['pedidos','productos','notifs','reportes']) {
+    document.getElementById('s-'+k).classList.toggle('hidden', k !== n);
+    document.getElementById('t-'+k).classList.toggle('on', k === n);
+  }
+  if (n === 'productos') cargarProductos(); if (n === 'notifs') cargarNotifs(); if (n === 'reportes') cargarReportes();
+}
+function cargarTodo() { cargarResumen(); cargarPedidos(); if (tabActual === 'reportes' && repAuto.checked) cargarReportes(); }
+
+async function cargarResumen() {
+  try {
+    const r = await api(API + '?accion=resumen');
+    stats.innerHTML = [
+      ['Pedidos hoy', r.pedidos_hoy], ['Ventas hoy', 'S/. ' + r.ventas_hoy.toFixed(2)], ['Cobrado hoy', 'S/. ' + r.cobrado_hoy.toFixed(2)],
+      ['Nuevos', r.recibidos], ['En preparación', r.en_preparacion], ['En camino', r.en_camino], ['Entregados', r.entregados],
+    ].map(([a,b]) => `<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('')
+      + `<div class="stat ${r.pagos_por_verificar ? 'alert' : ''}"><b>${r.pagos_por_verificar}</b><span>Pagos por verificar</span></div>`;
+  } catch (e) { sesionCaida(e); }
+}
+
+function sesionCaida(e) { if (e.status === 401 || e.status === 403) { clearInterval(timer); toast('Sesión expirada'); setTimeout(() => location.reload(), 800); } }
+
+async function cargarPedidos() {
+  const q = new URLSearchParams({ accion:'pedidos' });
+  if (fEstado.value) q.set('estado', fEstado.value); if (fPago.value) q.set('pago', fPago.value); if (fDesde.value) q.set('desde', fDesde.value);
+  try {
+    const { pedidos } = await api(API + '?' + q);
+    const nuevos = pedidos.filter(p => !vistos.has(p.id_pedido));
+    if (!primera && nuevos.length) { toast('🔔 ' + nuevos.length + ' pedido(s) nuevo(s)');  }
+    pedidos.forEach(p => vistos.add(p.id_pedido)); primera = false;
+    listaPedidos.innerHTML = pedidos.length ? pedidos.map(tarjeta).join('') : '<p style="color:#888">No hay pedidos con esos filtros.</p>';
+  } catch (e) { sesionCaida(e); }
+}
+
+function tarjeta(p) {
+  const opts = (obj, sel) => Object.entries(obj).map(([k,v]) => `<option value="${k}" ${k===sel?'selected':''}>${v}</option>`).join('');
+  const items = p.items.map(i => `• ${esc(i.nombre)} (${esc(i.opcion_tamano)})${i.casco ? ' · ' + esc(i.casco) : ''}${i.extras.length ? ' · + ' + i.extras.map(esc).join(', ') : ''} — S/. ${i.precio_unitario.toFixed(2)}`).join('<br>');
+  const wa = p.telefono ? `<a href="https://wa.me/${esc(p.telefono)}" target="_blank">💬 WhatsApp</a>` : '';
+  return `<div class="order ${p.estado === 'recibido' ? 'nuevo' : ''}">
+    <div class="order-top">
+      <div><b>${esc(p.codigo_pedido)}</b> · ${esc(p.fecha)}<br>${esc(p.cliente)} · ${esc(p.direccion)} ${wa}</div>
+      <div style="text-align:right"><b>S/. ${p.total.toFixed(2)}</b><br>
+        <span class="badge">${esc(p.metodo_pago)}</span> <span class="badge ${p.estado_pago}">${PAGOS[p.estado_pago]}</span>
+        ${p.referencia_pago ? `<br><small>Ref: ${esc(p.referencia_pago)}</small>` : ''}</div>
+    </div>
+    <div class="items">${items}</div>
+    <div class="actions">
+      Estado: <select onchange="cambiar(${p.id_pedido},{estado:this.value})">${opts(ESTADOS, p.estado)}</select>
+      Pago: <select onchange="cambiar(${p.id_pedido},{estado_pago:this.value})">${opts(PAGOS, p.estado_pago)}</select>
+    </div></div>`;
+}
+
+async function cambiar(id, cambio) {
+  try {
+    const r = await post({ accion:'actualizar_pedido', id_pedido:id, ...cambio });
+    toast('Guardado' + (cambio.estado ? (r.whatsapp ? ' · cliente avisado por WhatsApp' : ' · (sin aviso WhatsApp)') : ''));
+    cargarTodo();
+  } catch (e) { toast(e.message); sesionCaida(e); }
+}
+
+async function cargarProductos() {
+  const { productos } = await api(API + '?accion=productos');
+  tablaProductos.innerHTML = '<tr><th>Producto</th><th>Categoría</th><th>Precios (S/.)</th><th>Activo</th><th></th></tr>' + productos.map(p => {
+    const precios = p.precio_unico !== null
+      ? `<input type="number" step="0.1" min="0.1" data-k="_u" value="${p.precio_unico}">`
+      : Object.entries(p.precios).map(([k,v]) => `${esc(k)}: <input type="number" step="0.1" min="0.1" data-k="${esc(k)}" value="${v}">`).join(' ');
+    return `<tr data-id="${p.id_producto}" data-unico="${p.precio_unico !== null}"><td>${esc(p.nombre)}</td><td>${esc(p.categoria)}</td><td>${precios}</td>
+      <td><input type="checkbox" ${p.activo ? 'checked' : ''} class="act"></td><td><button class="btn" onclick="guardarProd(this)">Guardar</button></td></tr>`;
+  }).join('');
+}
+async function guardarProd(btn) {
+  const tr = btn.closest('tr'); const body = { accion:'actualizar_producto', id_producto:+tr.dataset.id, activo: tr.querySelector('.act').checked };
+  const precios = {};
+  tr.querySelectorAll('input[data-k]').forEach(i => { if (i.dataset.k === '_u') body.precio_unico = +i.value; else precios[i.dataset.k] = +i.value; });
+  if (Object.keys(precios).length) body.precios = precios;
+  try { await post(body); toast('Producto actualizado'); } catch (e) { toast(e.message); }
+}
+
+async function cargarNotifs() {
+  const { notificaciones } = await api(API + '?accion=notificaciones');
+  tablaNotifs.innerHTML = '<tr><th>Fecha</th><th>Pedido</th><th>Destino</th><th>Plantilla</th><th>Estado</th><th>Detalle</th></tr>'
+    + notificaciones.map(n => `<tr><td>${esc(n.fecha)}</td><td>${esc(n.codigo_pedido || '')}</td><td>${esc(n.destino)}</td><td>${esc(n.plantilla)}</td><td><span class="badge ${n.estado === 'error' ? 'fallido' : n.estado === 'enviado' ? 'pagado' : ''}">${esc(n.estado)}</span></td><td>${esc(n.detalle || '')}</td></tr>`).join('');
+}
+
+// ---------- Reportes (gráficos) ----------
+const charts = {};
+let repPeticion = 0;
+const COLORES = ['#d32f2f','#ffc107','#2e7d32','#1565c0','#6a1b9a','#ef6c00','#00838f','#5d4037'];
+const COLOR_METODO = { Yape:'#742284', Plin:'#00b8a9', Tarjeta:'#1565c0', Efectivo:'#2ecc71' };
+const CAT_ETQ = { clasicas:'Pizzas clásicas', especiales:'Pizzas especiales', pastas:'Pastas', promociones:'Promociones', bebidas:'Bebidas' };
+const soles = n => 'S/. ' + Number(n).toFixed(2);
+
+function dibujar(id, config) {
+  if (charts[id]) { charts[id].data = config.data; charts[id].update('none'); return; }   // actualiza sin parpadeo
+  charts[id] = new Chart(document.getElementById(id), config);
+}
+const opcionesBase = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } } };
+
+async function cargarReportes() {
+  const mio = ++repPeticion;
+  if (typeof Chart === 'undefined') {
+    repAviso.textContent = 'No se pudo cargar la librería de gráficos (admin/chart.umd.js).'; repAviso.classList.remove('hidden'); return;
+  }
+  try {
+    const r = await api(API + '?accion=reportes&dias=' + repDias.value);
+    if (mio !== repPeticion) return;   // llegó una respuesta vieja: se ignora
+    pintarReportes(r);
+    repHora.textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-PE');
+  } catch (e) { sesionCaida(e); toast(e.message); }
+}
+
+function pintarReportes(r) {
+  const k = r.kpis;
+  let variacion = '<small class="muted">sin período anterior</small>';
+  if (k.ventas_anterior > 0) {
+    const pct = (k.ventas - k.ventas_anterior) / k.ventas_anterior * 100;
+    variacion = `<small class="${pct >= 0 ? 'up' : 'down'}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}% vs período anterior</small>`;
+  }
+  repKpis.innerHTML =
+    `<div class="stat"><b>${soles(k.ventas)}</b><span>Ventas del período</span>${variacion}</div>` +
+    [['Pedidos', k.pedidos], ['Ticket promedio', soles(k.ticket_promedio)], ['Cobrado', soles(k.cobrado)],
+     ['Por cobrar', soles(k.por_cobrar)], ['Cancelados', k.cancelados]]
+      .map(([a, b]) => `<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
+
+  repAviso.classList.toggle('hidden', k.pedidos > 0);
+  repAviso.textContent = k.pedidos > 0 ? '' : 'Aún no hay ventas en este período. Haz pedidos desde la tienda (o carga datos_prueba_reportes.sql) y vuelve a actualizar.';
+
+  const dias = r.ventas_por_dia;
+  dibujar('chVentas', { type:'bar', data:{ labels: dias.map(d => d.fecha.slice(8) + '/' + d.fecha.slice(5, 7)), datasets: [
+      { type:'bar',  label:'Ventas',  data: dias.map(d => d.ventas),  backgroundColor:'#d32f2f' },
+      { type:'line', label:'Cobrado', data: dias.map(d => d.cobrado), borderColor:'#2e7d32', backgroundColor:'#2e7d32', tension:.2 } ] },
+    options:{ ...opcionesBase, scales:{ y:{ beginAtZero:true } },
+      plugins:{ legend:{ position:'bottom' }, tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + soles(c.parsed.y),
+        afterBody: it => dias[it[0].dataIndex].pedidos + ' pedido(s)' } } } } });
+
+  dibujar('chTop', { type:'bar', data:{ labels: r.top_productos.map(t => t.nombre), datasets:[{ label:'Unidades', data: r.top_productos.map(t => t.unidades), backgroundColor:'#d32f2f' }] },
+    options:{ ...opcionesBase, indexAxis:'y', scales:{ x:{ beginAtZero:true, ticks:{ precision:0 } } }, plugins:{ legend:{ display:false } } } });
+
+  dibujar('chMetodos', { type:'doughnut', data:{ labels: r.metodos_pago.map(m => m.nombre), datasets:[{ data: r.metodos_pago.map(m => m.pedidos),
+      backgroundColor: r.metodos_pago.map((m, i) => COLOR_METODO[m.nombre] || COLORES[i % COLORES.length]) }] },
+    options:{ ...opcionesBase, plugins:{ legend:{ position:'bottom' }, tooltip:{ callbacks:{ label: c => c.label + ': ' + c.parsed + ' pedido(s) · ' + soles(r.metodos_pago[c.dataIndex].monto) } } } } });
+
+  dibujar('chCats', { type:'bar', data:{ labels: r.categorias.map(c => CAT_ETQ[c.nombre] || c.nombre), datasets:[{ label:'Ventas', data: r.categorias.map(c => c.monto), backgroundColor: COLORES }] },
+    options:{ ...opcionesBase, scales:{ y:{ beginAtZero:true } }, plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: c => soles(c.parsed.y) + ' · ' + r.categorias[c.dataIndex].unidades + ' unid.' } } } } });
+}
+</script>
+</body>
+</html>

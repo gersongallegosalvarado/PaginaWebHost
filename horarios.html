@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MegaPizza | Horarios de Atención</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="chatbot.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="contact-info">
+                <i class="fas fa-phone-alt"></i> <span>(01) 505-1111</span> / <span>927 919 921</span>
+            </div>
+            <a href="index.html" class="logo-link"><div class="logo-container">
+                <img src="images/logo.png" alt="Logo" class="logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3132/3132693.png'">
+                <div class="logo-text">MEGAPIZZA</div></div></a>
+        </div>
+        
+        <nav>
+            <ul>
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="index.html#clasicas">Pizzas</a></li>
+                <li><a href="index.html#pastas">Pastas</a></li>
+                <li><a href="index.html#promociones">Promociones</a></li>
+                <li><a href="index.html#bebidas">Bebidas</a></li>
+                <li class="active"><a href="horarios.html">Horarios</a></li>
+            </ul>
+        </nav>
+        
+        <div class="user-actions">
+            <div class="redes-sociales">
+                <a href="https://www.facebook.com/pizzeriamegapizza" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/megapizzeria/" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.tiktok.com/@megapizzeria" target="_blank"><i class="fab fa-tiktok"></i></a>
+                <a href="https://wa.me/927919921" target="_blank"><i class="fab fa-whatsapp"></i></a>
+            </div>
+            <button class="btn-icon">
+                <i class="fas fa-user"></i>
+            </button>
+            <button class="btn-icon cart-button">
+                <i class="fas fa-shopping-cart"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container horarios-main">
+        <h1 class="page-title">Horario de Atención</h1>
+        
+        <div class="horarios-table-container">
+            <h2 class="table-header">Horario de Atención</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Día</th>
+                        <th>Horario de Mañana</th>
+                        <th>Descanso</th>
+                        <th>Horario de Tarde</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Lunes</td><td>10:00 AM - 1:00 PM</td><td>1:00 PM - 3:00 PM</td><td>3:00 PM - 10:00 PM</td></tr>
+                    <tr><td>Martes</td><td>10:00 AM - 1:00 PM</td><td>1:00 PM - 3:00 PM</td><td>3:00 PM - 10:00 PM</td></tr>
+                    <tr><td>Miércoles</td><td>10:00 AM - 1:00 PM</td><td>1:00 PM - 3:00 PM</td><td>3:00 PM - 10:00 PM</td></tr>
+                    <tr><td>Jueves</td><td>10:00 AM - 1:00 PM</td><td>1:00 PM - 3:00 PM</td><td>3:00 PM - 10:00 PM</td></tr>
+                    <tr><td>Viernes</td><td>10:00 AM - 1:00 PM</td><td>1:00 PM - 3:00 PM</td><td>3:00 PM - 11:00 PM</td></tr>
+                    <tr class="highlight-weekend"><td>Sábado</td><td>12:00 PM - 2:00 PM</td><td>2:00 PM - 4:00 PM</td><td>4:00 PM - 11:00 PM</td></tr>
+                    <tr class="highlight-weekend"><td>Domingo</td><td>Cerrado</td><td>Cerrado</td><td>Cerrado</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content container">
+            <p>&copy; 2025 MegaPizza. Todos los derechos reservados.</p>
+            <p>Pedidos y Consultas: <a href="tel:+51927919921">927 919 921</a></p>
+        </div>
+    </footer>
+
+    <script src="chatbot.js"></script>
+</body>
+</html>

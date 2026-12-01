@@ -1,0 +1,76 @@
+/* ============================================================
+   Asistente de preguntas frecuentes de MegaPizza (chat flotante, sin IA)
+   ============================================================ */
+#mp-bot-btn {
+    position: fixed; right: 20px; bottom: 105px; z-index: 900;
+    width: 60px; height: 60px; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--primary, #d32f2f); color: #fff; font-size: 26px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.3); transition: transform .2s;
+    display: flex; align-items: center; justify-content: center;
+}
+#mp-bot-btn:hover { transform: scale(1.08); }
+#mp-bot-btn:focus-visible { outline: 3px solid var(--secondary, #ffc107); outline-offset: 2px; }
+
+#mp-bot-tip {
+    position: fixed; right: 90px; bottom: 32px; z-index: 900; background: #fff; color: #1a1a1a;
+    padding: 8px 14px; border-radius: 16px; font: 600 13px 'Montserrat', sans-serif;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25); display: none; cursor: pointer;
+}
+#mp-bot-tip.visible { display: block; animation: mpBotIn .3s ease-out; }
+
+#mp-bot {
+    position: fixed; right: 20px; bottom: 92px; z-index: 900;
+    width: 370px; max-width: calc(100vw - 24px); height: 540px; max-height: calc(100vh - 110px);
+    background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    display: none; flex-direction: column; font-family: 'Montserrat', sans-serif;
+}
+#mp-bot.abierto { display: flex; animation: mpBotIn .2s ease-out; }
+@keyframes mpBotIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.mp-bot-head { background: var(--primary, #d32f2f); color: #fff; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+.mp-bot-head .mp-avatar {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--secondary, #ffc107);
+    color: #1a1a1a; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none;
+}
+.mp-bot-head .mp-titulo { flex: 1; line-height: 1.2; }
+.mp-bot-head strong { display: block; font-size: 15px; }
+.mp-bot-head small { font-size: 11px; opacity: .9; }
+.mp-bot-head button { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 4px 6px; }
+
+.mp-bot-msgs { flex: 1; overflow-y: auto; padding: 14px; background: #f5f5f5; display: flex; flex-direction: column; gap: 8px; }
+.mp-msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
+.mp-msg.bot  { background: #fff; color: #1a1a1a; align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.mp-msg.user { background: var(--primary, #d32f2f); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.mp-msg .mp-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; white-space: normal; }
+.mp-msg .mp-links a {
+    background: #f5f5f5; border: 1px solid #ddd; color: #1a1a1a; text-decoration: none;
+    border-radius: 14px; padding: 4px 10px; font-size: 12px;
+}
+.mp-msg .mp-links a:hover { background: var(--secondary, #ffc107); }
+
+.mp-typing { display: inline-flex; gap: 4px; align-items: center; padding: 6px 4px; }
+.mp-typing span { width: 7px; height: 7px; border-radius: 50%; background: #999; animation: mpBotDot 1.2s infinite; }
+.mp-typing span:nth-child(2) { animation-delay: .2s; }
+.mp-typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes mpBotDot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+
+.mp-bot-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 14px 10px; background: #f5f5f5; max-height: 118px; overflow-y: auto; }
+.mp-bot-chips button {
+    background: #fff; border: 1px solid var(--primary, #d32f2f); color: var(--primary, #d32f2f);
+    border-radius: 16px; padding: 5px 11px; font-size: 12px; cursor: pointer; font-family: inherit;
+}
+.mp-bot-chips button:hover { background: var(--primary, #d32f2f); color: #fff; }
+
+.mp-bot-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #e5e5e5; background: #fff; }
+.mp-bot-form input { flex: 1; border: 1px solid #ccc; border-radius: 20px; padding: 9px 14px; font-size: 14px; font-family: inherit; outline: none; }
+.mp-bot-form input:focus { border-color: var(--primary, #d32f2f); }
+.mp-bot-form button { width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer; background: var(--primary, #d32f2f); color: #fff; font-size: 16px; flex: none; }
+.mp-bot-form button:disabled, .mp-bot-form input:disabled { opacity: .5; cursor: not-allowed; }
+.mp-bot-nota { text-align: center; font-size: 10px; color: #888; padding: 0 10px 8px; background: #fff; }
+
+@media (max-width: 480px) {
+    #mp-bot { right: 8px; left: 8px; width: auto; max-width: none; bottom: 84px; height: calc(100vh - 110px); }
+    #mp-bot-btn { right: 14px; bottom: 105px; }
+    #mp-bot-tip { right: 80px; bottom: 117px; }
+}
